@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>UKM Robotika'45 - UNTAG Surabaya</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    
+    <script src="https://unpkg.com/phosphor-icons"></script>
+
+    <style>
+        /* Base styles */
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body.modal-open { overflow: hidden; }
+        
+        /* --- ANIMASI LATAR BELAKANG --- */
+        @keyframes moveBackground {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes shooting-star-animation {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(300px, 300px); opacity: 0; }
+        }
+        #shooting-stars-container {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1; overflow: hidden;
+        }
+        .star {
+            position: absolute;
+            background: linear-gradient(-45deg, #a78bfa, rgba(0, 0, 255, 0));
+            border-radius: 999px;
+            filter: drop-shadow(0 0 6px #a78bfa);
+            animation: shooting-star-animation 10s ease-in-out infinite;
+        }
+        .star::after {
+            content: ''; position: absolute; top: 50%;
+            transform: translateY(-50%); width: 100%; height: 1px;
+            background: linear-gradient(-45deg, rgba(0, 0, 255, 0), #a78bfa);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #e2e8f0; 
+            background-color: #0F172A;
+            /* Gradasi latar belakang lebih jelas antara biru, ungu, dan hitam */
+            background-image: 
+                radial-gradient(ellipse 60% 70% at 20% 15%, hsla(214, 95%, 50%, 0.4), transparent),
+                radial-gradient(ellipse 50% 60% at 85% 90%, hsla(258, 87%, 65%, 0.4), transparent),
+                radial-gradient(ellipse 80% 90% at 50% 50%, hsla(222, 47%, 15%, 0.5), transparent);
+            background-size: 250% 250%;
+            animation: moveBackground 30s ease infinite;
+        }
+
+        /* --- EFEK BARU: GLASSMORPHISM --- */
+        .glass-effect {
+            background: rgba(15, 23, 42, 0.5); /* Warna dasar kaca */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+        
+        .gradient-text {
+            background-image: linear-gradient(45deg, #38bdf8, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .active-link { color: #38bdf8; font-weight: 600; }
+        .division-card.is-active .division-overlay { opacity: 1; }
+        .swiper-pagination-bullet-active { background-color: #38bdf8 !important; }
+
+        .hamburger-line {
+            background-color: #e2e8f0; position: absolute; left: 0;
+            width: 100%; height: 2px; border-radius: 2px;
+            transition: all 0.3s ease-in-out;
+        }
+        .hamburger-line.top-line { top: 6px; }
+        .hamburger-line.bottom-line { top: 16px; }
+        .hamburger.is-active .top-line { transform: rotate(45deg); top: 11px; }
+        .hamburger.is-active .bottom-line { transform: rotate(-45deg); top: 11px; }
+
+        #mobile-menu {
+            opacity: 0; transform: translateX(20px) scale(0.95);
+            transition: all 0.3s ease-out; pointer-events: none; 
+        }
+        #mobile-menu.is-active { opacity: 1; transform: translateX(0) scale(1); pointer-events: auto; }
+        #mobile-menu a.link-clicked { color: #67e8f9; transform: scale(1.05); }
+
+        /* --- INTERAKSI BARU: TENTANG KAMI MOBILE --- */
+        .about-us-overlay {
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .about-us-container.is-active .about-us-overlay {
+            opacity: 1; pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="text-slate-200">
+    <div id="shooting-stars-container"></div>
+    
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden"></div>
+
+    <header class="fixed top-0 left-0 right-0 z-50 px-4 py-2">
+        <nav class="glass-effect container mx-auto rounded-xl mt-2 px-6 py-3 flex justify-between items-center" data-aos="fade-down">
+            <a href="#home" class="text-lg font-bold tracking-wider text-white">
+                ROBOTIKA<span class="text-sky-400">'45</span>
+            </a>
+            <div class="flex items-center">
+                <div id="desktop-nav" class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link hover:text-sky-400 transition duration-300">Home</a>
+                    <a href="#tentang" class="nav-link hover:text-sky-400 transition duration-300">Tentang Kami</a>
+                    <a href="#divisi" class="nav-link hover:text-sky-400 transition duration-300">Divisi</a>
+                </div>
+                <button id="mobile-menu-button" class="hamburger md:hidden relative h-6 w-7 z-50 ml-4">
+                    <span class="hamburger-line top-line"></span>
+                    <span class="hamburger-line bottom-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+    
+    <div id="mobile-menu" class="md:hidden glass-effect fixed top-20 right-4 w-auto rounded-xl p-5 z-50">
+        <nav class="flex flex-col space-y-4 text-base text-right">
+            <a href="#home" class="mobile-nav-link hover:text-sky-400 transition-all duration-200 px-3 py-1">Home</a>
+            <a href="#tentang" class="mobile-nav-link hover:text-sky-400 transition-all duration-200 px-3 py-1">Tentang Kami</a>
+            <a href="#divisi" class="mobile-nav-link hover:text-sky-400 transition-all duration-200 px-3 py-1">Divisi</a>
+        </nav>
+    </div>
+
+    <main>
+        <section id="home" class="min-h-screen flex flex-col items-center justify-center text-center relative overflow-hidden px-4 pt-24 pb-12">
+            <div class="z-10 flex-grow flex flex-col items-center justify-center" data-aos="zoom-in" data-aos-duration="1000">
+                <h1 class="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black uppercase text-white" style="text-shadow: 0 0 20px rgba(0, 0, 0, 0.3);">
+                    Ciptakan Teknologi,<br>
+                    <span class="gradient-text">Mengukir Prestasi.</span>
+                </h1>
+                <p class="mt-6 max-w-2xl mx-auto text-slate-300 text-sm sm:text-base md:text-lg capitalize">
+                    Mewujudkan generasi inovatif, kolaboratif,<br>dan kompetitif dalam dunia robotika.
+                </p>
+            </div>
+            <div class="z-10 w-full max-w-4xl mt-12" data-aos="fade-up" data-aos-delay="500">
+                <div class="swiper-container overflow-hidden">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <div class="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden flex flex-col md:flex-row items-center backdrop-blur-sm">
+                                <img src="https://via.placeholder.com/600x400.png?text=Tim+SERANA" alt="Tim SERANA" class="w-full h-48 md:w-1/3 md:h-full object-cover">
+                                <div class="p-4 md:p-6 text-left">
+                                    <p class="text-sky-400 text-xs md:text-sm font-semibold">KRSRI</p>
+                                    <h3 class="text-lg md:text-xl font-bold mt-1 mb-2 text-white">Tim SERANA</h3>
+                                    <p class="text-slate-400 text-sm">Tim robot pencarian dan penyelamatan (SAR) untuk bernavigasi di medan bencana.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                             <div class="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden flex flex-col md:flex-row items-center backdrop-blur-sm">
+                                <img src="https://via.placeholder.com/600x400.png?text=Tim+SEMOLO" alt="Tim SEMOLO" class="w-full h-48 md:w-1/3 md:h-full object-cover">
+                                <div class="p-4 md:p-6 text-left">
+                                    <p class="text-sky-400 text-xs md:text-sm font-semibold">KRTMI</p>
+                                    <h3 class="text-lg md:text-xl font-bold mt-1 mb-2 text-white">Tim SEMOLO</h3>
+                                    <p class="text-slate-400 text-sm">Tim inovatif yang merancang robot sesuai dengan tema perlombaan nasional setiap tahunnya.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                             <div class="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden flex flex-col md:flex-row items-center backdrop-blur-sm">
+                                <img src="https://via.placeholder.com/600x400.png?text=Tim+SIOLA" alt="Tim SIOLA" class="w-full h-48 md:w-1/3 md:h-full object-cover">
+                                <div class="p-4 md:p-6 text-left">
+                                    <p class="text-sky-400 text-xs md:text-sm font-semibold">KRAI</p>
+                                    <h3 class="text-lg md:text-xl font-bold mt-1 mb-2 text-white">Tim SIOLA</h3>
+                                    <p class="text-slate-400 text-sm">Tim yang mewakili universitas di ajang bergengsi ABU Robocon dengan tantangan kompleks.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-pagination mt-8 relative"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tentang" class="py-20 px-4">
+            <div class="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <h2 class="text-3xl md:text-4xl font-bold text-white md:col-start-2" data-aos="fade-left">Tentang <span class="gradient-text">Robotika'45</span></h2>
+                
+                <div class="about-us-container relative md:col-start-1 md:row-start-1 md:row-span-2 rounded-lg overflow-hidden" data-aos="zoom-in-right">
+                    <div class="h-64 md:h-80 w-full bg-slate-700">
+                        </div>
+                    <div class="about-us-overlay md:hidden absolute inset-0 bg-slate-900/70 backdrop-blur-md flex flex-col justify-center items-center p-6 text-center">
+                         <p class="text-slate-300 mb-4">UKM Robotika merupakan wadah mahasiswa dalam mengembangkan potensi di bidang teknologi robotika, baik dalam kompetisi, riset, maupun pengabdian.</p>
+                         <p class="text-slate-300">Seiring berkembangnya era teknologi, diperlukan arah pengembangan yang jelas dan berkelanjutan.</p>
+                         <span class="mt-4 text-xs text-sky-400">(Tekan lagi untuk menutup)</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:block md:col-start-2" data-aos="fade-left" data-aos-delay="200">
+                    <p class="text-slate-300 mb-4">UKM Robotika merupakan wadah mahasiswa dalam mengembangkan potensi di bidang teknologi robotika, baik dalam kompetisi, riset, maupun pengabdian.</p>
+                    <p class="text-slate-300">Seiring berkembangnya era teknologi dan kompetisi antarperguruan tinggi, diperlukan arah jangka menengah yang terstruktur agar UKM memiliki arah pengembangan yang jelas dan berkelanjutan.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="py-20 px-4">
+            <div class="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div data-aos="fade-up">
+                    <h3 class="text-2xl font-bold mb-6 text-white">Visi Kami</h3>
+                    <p class="text-slate-400">Menjadi organisasi mahasiswa yang terdepan di bidang Robotik yang mampu menampung dan menyalurkan minat dan bakat mahasiswa UNTAG Surabaya dengan tujuan untuk mengembangkan kreativitas mahasiswa di bidang Robotik.</p>
+                </div>
+                <div data-aos="fade-up" data-aos-delay="200">
+                    <h3 class="text-2xl font-bold mb-6 text-white">Misi Kami</h3>
+                    <ul class="list-disc list-inside space-y-2 text-slate-400">
+                        <li>Menampung dan menyalurkan minat dan bakat mahasiswa di bidang robotik.</li>
+                        <li>Mengembangkan potensi dan kreativitas mahasiswa dalam bidang robotik.</li>
+                        <li>Mengadakan event yang mampu meningkatkan kualitas robotik.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 px-4">
+            <div class="container mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+                    <div class="bg-slate-800/50 border border-slate-700 p-6 rounded-xl text-center backdrop-blur-sm" data-aos="fade-up" data-aos-delay="100">
+                        <p class="text-4xl md:text-5xl font-bold gradient-text">2023</p>
+                        <p class="mt-2 text-slate-400">Tahun Berdiri</p>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700 p-6 rounded-xl text-center backdrop-blur-sm" data-aos="fade-up" data-aos-delay="200">
+                        <p class="text-4xl md:text-5xl font-bold gradient-text">20+</p>
+                        <p class="mt-2 text-slate-400">Anggota Aktif</p>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700 p-6 rounded-xl text-center backdrop-blur-sm" data-aos="fade-up" data-aos-delay="300">
+                        <p class="text-4xl md:text-5xl font-bold gradient-text">5+</p>
+                        <p class="mt-2 text-slate-400">Prestasi Nasional</p>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700 p-6 rounded-xl text-center backdrop-blur-sm" data-aos="fade-up" data-aos-delay="400">
+                        <p class="text-4xl md:text-5xl font-bold gradient-text">10+</p>
+                        <p class="mt-2 text-slate-400">Proyek Selesai</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="divisi" class="py-20 px-4">
+            <div class="container mx-auto text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-12 text-white" data-aos="fade-up">Divisi <span class="gradient-text">Kami</span></h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="group division-card glass-effect p-6 md:p-8 rounded-xl shadow-lg cursor-pointer transition duration-300 active:scale-[0.97] active:shadow-inner-lg" data-aos="flip-left" data-aos-delay="100">
+                        <div class="text-4xl md:text-5xl mb-4 text-sky-400">⚙️</div>
+                        <h3 class="text-xl md:text-2xl font-bold text-white">Mekanik & Desain</h3>
+                        <div class="division-overlay absolute inset-0 flex items-center justify-center p-6 text-center bg-slate-900/70 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <p class="text-slate-300">Merancang dan membangun struktur fisik robot, dari kerangka hingga sistem penggerak yang presisi.</p>
+                        </div>
+                    </div>
+                     <div class="group division-card glass-effect p-6 md:p-8 rounded-xl shadow-lg cursor-pointer transition duration-300 active:scale-[0.97] active:shadow-inner-lg" data-aos="flip-left" data-aos-delay="200">
+                        <div class="text-4xl md:text-5xl mb-4 text-sky-400">💡</div>
+                        <h3 class="text-xl md:text-2xl font-bold text-white">Elektronika & Embedded</h3>
+                        <div class="division-overlay absolute inset-0 flex items-center justify-center p-6 text-center bg-slate-900/70 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <p class="text-slate-300">Mendesain sirkuit, mikrokontroler, dan sistem sensor yang menjadi 'nyawa' bagi setiap robot.</p>
+                        </div>
+                    </div>
+                     <div class="group division-card glass-effect p-6 md:p-8 rounded-xl shadow-lg cursor-pointer transition duration-300 active:scale-[0.97] active:shadow-inner-lg" data-aos="flip-left" data-aos-delay="300">
+                        <div class="text-4xl md:text-5xl mb-4 text-sky-400">💻</div>
+                        <h3 class="text-xl md:text-2xl font-bold text-white">Pemrograman & AI</h3>
+                        <div class="division-overlay absolute inset-0 flex items-center justify-center p-6 text-center bg-slate-900/70 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                           <p class="text-slate-300">Memberikan 'kecerdasan' pada robot melalui algoritma, logika kontrol, dan implementasi AI.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="kontak" class="bg-slate-900 text-slate-300 pt-20 pb-10 px-4">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+                <div class="md:col-span-1">
+                    <h3 class="text-xl font-bold text-white mb-4">ROBOTIKA'45</h3>
+                    <p>Unit Kegiatan Mahasiswa di bidang riset dan teknologi robotika, Universitas 17 Agustus 1945 Surabaya.</p>
+                </div>
+                <div class="md:col-span-1">
+                    <h3 class="text-xl font-bold text-white mb-4">Hubungi Kami</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center justify-center md:justify-start"><i class="ph ph-map-pin-area text-xl mr-3 text-sky-400"></i><span>Gedung K lantai 1 Universitas 17 Agustus 1945 Surabaya</span></li>
+                        <li class="flex items-center justify-center md:justify-start"><i class="ph ph-envelope-simple text-xl mr-3 text-sky-400"></i><span>ukmrobotika@untag-sby.ac.id</span></li>
+                        <li class="flex items-center justify-center md:justify-start"><i class="ph ph-whatsapp-logo text-xl mr-3 text-sky-400"></i><span>+62 895-3247-57519</span></li>
+                    </ul>
+                </div>
+                <div class="md:col-span-1">
+                    <h3 class="text-xl font-bold text-white mb-4">Ikuti Kami</h3>
+                    <div class="flex justify-center md:justify-start space-x-5">
+                        <a href="#" aria-label="Instagram" class="text-slate-300 hover:text-white transition duration-300"><i class="ph ph-instagram-logo text-2xl"></i></a>
+                        <a href="#" aria-label="TikTok" class="text-slate-300 hover:text-white transition duration-300"><i class="ph ph-tiktok-logo text-2xl"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-700 mt-12 pt-8 text-center">
+                <p class="text-slate-500 text-sm">&copy; 2025 UKM Robotika'45 UNTAG Surabaya. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <div id="notification-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[9999]">
+        <div class="relative bg-slate-800 border border-slate-700 rounded-lg p-6 md:p-8 text-center max-w-md w-[90%] sm:w-full text-slate-200" data-aos="zoom-in" data-aos-duration="500">
+            <button id="close-notification-btn" class="hidden absolute -top-3 -right-3 bg-slate-700 h-8 w-8 rounded-full flex items-center justify-center hover:bg-slate-600 transition-colors">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="text-4xl mb-4">🚧</div>
+            <h2 class="text-xl md:text-2xl font-bold text-white mb-2">Website Under Development</h2>
+            <p class="text-slate-400 mb-4">Website ini masih dalam tahap pengembangan aktif. Terima kasih atas dukungan Anda!</p>
+            <p id="countdown-text" class="text-slate-500 text-sm">Tombol tutup akan muncul dalam <span id="countdown-timer" class="font-bold text-slate-400">5</span> detik.</p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            AOS.init({ duration: 800, once: true, offset: 50 });
+
+            new Swiper('.swiper-container', {
+                loop: true,
+                autoplay: { delay: 5000, disableOnInteraction: false },
+                pagination: { el: '.swiper-pagination', clickable: true },
+            });
+
+            // --- Logika Bintang Jatuh ---
+            const starContainer = document.getElementById('shooting-stars-container');
+            if (starContainer) {
+                // Jumlah bintang ditambah menjadi 30
+                for (let i = 0; i < 30; i++) {
+                    let star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.width = `${Math.random() * 2 + 1}px`;
+                    star.style.height = `${Math.random() * 2 + 1}px`;
+                    star.style.animationDelay = `${Math.random() * 15}s`;
+                    star.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                    starContainer.appendChild(star);
+                }
+            }
+
+            // --- Navlink Aktif saat Scroll ---
+            const sections = document.querySelectorAll("section[id]");
+            const navLinks = document.querySelectorAll("#desktop-nav a.nav-link");
+            window.addEventListener("scroll", () => {
+                let current = "";
+                sections.forEach(section => {
+                    if (pageYOffset >= section.offsetTop - 150) current = section.getAttribute("id");
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove("active-link");
+                    if (link.getAttribute("href").includes(current)) link.classList.add("active-link");
+                });
+            });
+
+            // --- Sidebar Mobile ---
+            const mobileMenuButton = document.getElementById("mobile-menu-button");
+            const mobileMenu = document.getElementById("mobile-menu");
+            const sidebarOverlay = document.getElementById("sidebar-overlay");
+            const mobileNavLinks = document.querySelectorAll("#mobile-menu a");
+            function toggleSidebar() {
+                const isActive = mobileMenuButton.classList.toggle("is-active");
+                mobileMenu.classList.toggle("is-active", isActive);
+                sidebarOverlay.classList.toggle("hidden", !isActive);
+            }
+            mobileMenuButton.addEventListener("click", toggleSidebar);
+            sidebarOverlay.addEventListener("click", toggleSidebar);
+            mobileNavLinks.forEach(link => {
+                link.addEventListener("click", () => {
+                    mobileNavLinks.forEach(nav => nav.classList.remove("link-clicked"));
+                    link.classList.add("link-clicked");
+                    setTimeout(() => {
+                        toggleSidebar();
+                        setTimeout(() => link.classList.remove("link-clicked"), 300);
+                    }, 100);
+                });
+            });
+            
+            // --- Interaksi Baru: Tentang Kami Mobile ---
+            const aboutUsContainer = document.querySelector('.about-us-container');
+            if (aboutUsContainer) {
+                aboutUsContainer.addEventListener('click', () => {
+                    // Hanya aktifkan di mobile (layar lebih kecil dari 768px)
+                    if (window.innerWidth < 768) {
+                        aboutUsContainer.classList.toggle('is-active');
+                    }
+                });
+            }
+
+            // --- Kartu Divisi ---
+            const divisionCards = document.querySelectorAll(".division-card");
+            divisionCards.forEach(card => {
+                card.addEventListener("click", () => {
+                    divisionCards.forEach(otherCard => {
+                        if (otherCard !== card) otherCard.classList.remove("is-active");
+                    });
+                    card.classList.toggle("is-active");
+                });
+            });
+
+            // --- Notifikasi Development ---
+            const notificationModal = document.getElementById("notification-modal");
+            const closeNotificationBtn = document.getElementById("close-notification-btn");
+            if (notificationModal && closeNotificationBtn) {
+                document.body.classList.add("modal-open");
+                let countdown = 5;
+                const countdownTimerSpan = document.getElementById("countdown-timer");
+                const countdownText = document.getElementById("countdown-text");
+                countdownTimerSpan.textContent = countdown;
+                const interval = setInterval(() => {
+                    countdown--;
+                    countdownTimerSpan.textContent = countdown;
+                    if (countdown <= 0) {
+                        clearInterval(interval);
+                        countdownText.textContent = "Anda sekarang bisa menutup notifikasi ini.";
+                        closeNotificationBtn.classList.remove("hidden");
+                    }
+                }, 1000);
+                closeNotificationBtn.addEventListener("click", () => {
+                    document.body.classList.remove("modal-open");
+                    notificationModal.style.transition = 'opacity 0.3s ease';
+                    notificationModal.style.opacity = '0';
+                    setTimeout(() => notificationModal.classList.add("hidden"), 300);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
